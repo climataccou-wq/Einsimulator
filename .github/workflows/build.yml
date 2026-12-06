@@ -1,14 +1,15 @@
 name: Build APK
-on: workflow_dispatch
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unpack and arrange
+      - name: Arrange files
         run: |
-          mkdir WinEmu && cd WinEmu
-          unzip -q ../WinEmu-github.zip
           mkdir -p app/src/main/java/com/winemu app/src/main/assets app/src/main/res/drawable
           mv app_build.gradle.kts app/build.gradle.kts
           mv MainActivity.kt app/src/main/java/com/winemu/
@@ -23,8 +24,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
-      - run: cd WinEmu && gradle assembleDebug --no-daemon
+      - run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: WinEmu-apk
-          path: WinEmu/app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/debug/app-debug.apk
